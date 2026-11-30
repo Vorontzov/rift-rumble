@@ -53,3 +53,6 @@ body:has(#battle:not([hidden])){overflow:hidden;overscroll-behavior:none}
  #battle.local-match .pad-name{display:block}
  #battle.local-match .pad button{font-size:10px}
 }
+#battle .key-hint{display:block;margin-top:2px;color:#dcc7ef;font:700 10px/1 var(--body)}
+#battle .pad button[data-ult] .key-hint{color:#f1ff91}
+@media(pointer:coarse){#battle .key-hint{display:none}}

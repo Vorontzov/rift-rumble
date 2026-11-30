@@ -7,9 +7,12 @@ const save=()=>{try{localStorage.setItem('rift-rumble.v1',JSON.stringify(prefs))
 const modes=[['quick','◈','Quick Battle'],['cpu','⚡','Versus CPU'],['local','♟','Local Multiplayer'],['training','◎','Training'],['tournament','♜','Tournament']];
 let mode='cpu',ids=[0,1],pick=0,stage=0,match=null,paused=false,shownWinner=false,round=0,bracket=[],modalKind='',audio=null,beat=0;
 const keys=new Set(),pressed=new Set(),touchKeys=new Map();
-function clearInput(){keys.clear();pressed.clear();touchKeys.clear();}
+function clearInput(){keys.clear();pressed.clear();touchKeys.clear();physicalKeys.clear();}
 const context=$('game').getContext('2d'), preview=$('preview').getContext('2d'), titleArt=$('titleArt').getContext('2d');
 const allKeys=new Set(controls.flatMap(Object.values));
+const soloKeys={ArrowLeft:'KeyA',ArrowRight:'KeyD',ArrowUp:'KeyW',ArrowDown:'KeyS'};
+const keyLabel=code=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'})[code]||code.replace('Key','');
+const physicalKeys=new Map();
 const p2Name=()=>mode==='local'?'P2':mode==='training'?'Dummy':'CPU';
 const styleTone=d=>'--tone:'+d.color;
 let musicTimer;
@@ -72,6 +75,8 @@ function makeTouch(){
    const codes=key.split(' ');
    const b=button(label,'',event=>{if(event.detail===0)for(const code of codes)pressed.add(code);});
    if(extra)b.dataset.ult='';
+   const hint=document.createElement('kbd');hint.textContent=codes.map(keyLabel).join('+');
+   hint.className='key-hint';hint.setAttribute('aria-hidden','true');b.append(hint);
    if(label==='◀'||label==='▶')b.setAttribute('aria-label',label==='◀'?'Move left':'Move right');
    let pointer=null;
    const release=()=>{touchKeys.delete(pointer);pointer=null;b.classList.remove('down');};
@@ -130,8 +135,8 @@ function openSettings(){
  });
 }
 function openControls(){
- const rows=[['Move','A / D','← / →'],['Jump / double jump','W','↑'],['Drop through ledge','S','↓'],['Normal / air attack','F','J'],['Special attack','G','K'],['Shield','H','L'],['Dodge','H + A / D','L + ← / →'],['Ultimate at 100%','F + G','J + K']];
- openModal('controls','Controls','<table><thead><tr><th>Action</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody>'+rows.map(([n,a,b])=>'<tr><td>'+n+'</td><td><kbd>'+a+'</kbd></td><td><kbd>'+b+'</kbd></td></tr>').join('')+'</tbody></table><p>Press Esc to pause. Touch controls are available in Settings and below the arena.</p>',[['Done',closeModal,true]]);
+ const rows=[['Move','A / D','← / →'],['Jump / double jump','W / Space','↑'],['Drop through ledge','S','↓'],['Normal / air attack','F','J'],['Special attack','G','K'],['Shield','H','L'],['Dodge','H + A / D','L + ← / →'],['Ultimate at 100%','F + G','J + K']];
+ openModal('controls','Controls','<table><thead><tr><th>Action</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody>'+rows.map(([n,a,b])=>'<tr><td>'+n+'</td><td><kbd>'+a+'</kbd></td><td><kbd>'+b+'</kbd></td></tr>').join('')+'</tbody></table><p>Press Esc to pause. In solo modes you can also use the arrow keys to move, jump, and drop.</p>',[['Done',closeModal,true]]);
 }
 function openAchievements(){
  const list=[['First Rift','Win a CPU battle',prefs.wins],['Rift Regular','Win five CPU battles',prefs.wins>=5],['Showstopper','Use an ultimate',prefs.ultimates],['Couch Champion','Finish a local battle',prefs.localWins],['Rift Champion','Win a tournament',prefs.trophies]];
@@ -159,10 +164,17 @@ document.addEventListener('pointerdown',()=>audioStart(),{capture:true});
 document.addEventListener('click',e=>{if(e.target.closest('button'))play('click');});
 window.addEventListener('keydown',e=>{
  if(e.code==='Escape'&&match&&!$('modal').open){e.preventDefault();pauseMenu();return;}
- if(!match||paused||!allKeys.has(e.code))return;
- e.preventDefault();audioStart();if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
+ if(!match||paused||e.altKey||e.ctrlKey||e.metaKey)return;
+ const code=e.code==='Space'?'KeyW':mode==='local'?e.code:soloKeys[e.code]||e.code;
+ if(!allKeys.has(code))return;
+ e.preventDefault();audioStart();
+ if(!keys.has(code))pressed.add(code);
+ physicalKeys.set(e.code,code);keys.add(code);
 });
-window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('keyup',e=>{
+ const code=physicalKeys.get(e.code);physicalKeys.delete(e.code);
+ if(code&&![...physicalKeys.values()].includes(code))keys.delete(code);
+});
 window.addEventListener('blur',()=>{clearInput();if(match&&!paused&&!shownWinner)pauseMenu();});
 const held=key=>keys.has(key)||Array.from(touchKeys.values()).some(codes=>codes.includes(key));
 const input=map=>({

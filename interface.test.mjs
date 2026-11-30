@@ -46,7 +46,9 @@ test('fighter and arena selection, user input, pause, and victory run through th
   const a=live.fighters[0], b=live.fighters[1];
   const old=a.x;
   tap('KeyD',12);assert.ok(a.x>old);
-  tap('KeyW');assert.ok(a.vy<0);
+  tap('Space');assert.ok(a.vy<0);
+  const afterSpace=a.x;tap('ArrowRight',8);assert.ok(a.x>afterSpace);
+  Object.assign(a,{jumps:1,stun:0,freeze:0,ground:-1,immune:1});
   const pad=elements.get('touch').children[0];
   const right=pad.children[1].children[1], jump=pad.children[1].children[2];
   const begin=(target,pointerId)=>target.listeners.pointerdown({pointerId,preventDefault(){}});

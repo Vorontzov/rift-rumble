@@ -2,7 +2,11 @@
 
 An original two-player platform fighter for the browser, rendered with HTML5 Canvas. All fighters, arenas, effects, music, and sound effects are drawn or synthesized in code.
 
-## Run locally
+## Play on your computer
+
+[Download the game ZIP](https://github.com/Vorontzov/rift-rumble/raw/refs/heads/main/Rift-Rumble.zip), extract it, and open **Rift-Rumble.html** in your browser. The game runs offline and needs no installation. The control buttons show their matching keys during play.
+
+## Run from source
 
 Requires Node.js 18 or newer. No package installation is needed.
 
@@ -21,7 +25,7 @@ Quick Battle jumps straight into a match. Use Versus CPU to select an opponent a
 | Action | Player 1 | Player 2 |
 | --- | --- | --- |
 | Move | A / D | Left / Right |
-| Jump or double jump | W | Up |
+| Jump or double jump | W / Space | Up |
 | Drop through upper platforms | S | Down |
 | Normal or aerial attack | F | J |
 | Special | G | K |
@@ -29,7 +33,7 @@ Quick Battle jumps straight into a match. Use Versus CPU to select an opponent a
 | Dodge | H + direction | L + direction |
 | Ultimate at full meter | F + G | J + K |
 
-Press Esc to pause. On-screen controls are visible by default on iPad and desktop. The arena and control pads fit the visible screen during a match. You can hide the pads in Settings. Portal Panic can be turned off for competitive matches.
+Press Esc to pause. In solo modes, the arrow keys also move, jump, and drop. On-screen controls are visible by default on iPad and desktop. The arena and control pads fit the visible screen during a match. You can hide the pads in Settings. Portal Panic can be turned off for competitive matches.
 
 ## Verify
 
