@@ -1,12 +1,13 @@
 import {Match,controls,events,roster,stages} from './game.js';
 import {background,hero,portal,renderMatch} from './art.js';
 const $=id=>document.getElementById(id);
-const prefs={panic:true,sfx:true,music:true,shake:true,difficulty:1,touch:matchMedia('(pointer: coarse)').matches,wins:0,trophies:0,ultimates:0,localWins:0};
+const prefs={panic:true,sfx:true,music:true,shake:true,difficulty:1,touch:true,wins:0,trophies:0,ultimates:0,localWins:0};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('rift-rumble.v1'))||{});}catch{}
 const save=()=>{try{localStorage.setItem('rift-rumble.v1',JSON.stringify(prefs));}catch{}};
 const modes=[['quick','◈','Quick Battle'],['cpu','⚡','Versus CPU'],['local','♟','Local Multiplayer'],['training','◎','Training'],['tournament','♜','Tournament']];
 let mode='cpu',ids=[0,1],pick=0,stage=0,match=null,paused=false,shownWinner=false,round=0,bracket=[],modalKind='',audio=null,beat=0;
-const keys=new Set(),pressed=new Set();
+const keys=new Set(),pressed=new Set(),touchKeys=new Map();
+function clearInput(){keys.clear();pressed.clear();touchKeys.clear();}
 const context=$('game').getContext('2d'), preview=$('preview').getContext('2d'), titleArt=$('titleArt').getContext('2d');
 const allKeys=new Set(controls.flatMap(Object.values));
 const p2Name=()=>mode==='local'?'P2':mode==='training'?'Dummy':'CPU';
@@ -68,20 +69,26 @@ function makeTouch(){
  $('touch').replaceChildren(...controls.slice(0,mode==='local'?2:1).map((map,i)=>{
   const pad=document.createElement('div');pad.className='pad';pad.setAttribute('aria-label','Player '+(i+1)+' touch controls');
   const group=items=>{const div=document.createElement('div');for(const [label,key,extra] of items){
-   const b=button(label,'',()=>{});if(extra)b.dataset.ult='';const codes=key.split(' '); let pointer=null;
-   const release=()=>{for(const code of codes)keys.delete(code);pointer=null;b.classList.remove('down');};
-   b.addEventListener('pointerdown',e=>{e.preventDefault();if(pointer!==null)return;pointer=e.pointerId;b.setPointerCapture(pointer);for(const code of codes){pressed.add(code);keys.add(code);}b.classList.add('down');});
+   const codes=key.split(' ');
+   const b=button(label,'',event=>{if(event.detail===0)for(const code of codes)pressed.add(code);});
+   if(extra)b.dataset.ult='';
+   if(label==='◀'||label==='▶')b.setAttribute('aria-label',label==='◀'?'Move left':'Move right');
+   let pointer=null;
+   const release=()=>{touchKeys.delete(pointer);pointer=null;b.classList.remove('down');};
+   b.addEventListener('pointerdown',e=>{e.preventDefault();if(pointer!==null)return;pointer=e.pointerId;b.setPointerCapture(pointer);touchKeys.set(pointer,codes);for(const code of codes)pressed.add(code);b.classList.add('down');});
    for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{if(e.pointerId===pointer)release();});
    div.append(b);
   }return div;};
-  pad.append(group([['◀',map.left],['▶',map.right],['Jump',map.jump],['Drop',map.drop]]),group([['Hit',map.attack],['Special',map.special],['Shield',map.shield],['Ult',map.attack+' '+map.special,true]]));return pad;
+  const name=document.createElement('span');name.className='pad-name';name.textContent='P'+(i+1);
+  pad.append(name,group([['◀',map.left],['▶',map.right],['Jump',map.jump],['Drop',map.drop]]),group([['Hit',map.attack],['Special',map.special],['Shield',map.shield],['Ult',map.attack+' '+map.special,true]]));return pad;
  }));
  $('touch').classList.toggle('visible',prefs.touch);
+ $('battle').classList.toggle('local-match',mode==='local');
  $('touchToggle').setAttribute('aria-pressed',prefs.touch);
 }
 function showLobby(){
  if($('modal').open)$('modal').close();
- match=null;paused=false;keys.clear();pressed.clear();$('battle').hidden=true;$('lobby').hidden=false;renderSelection();window.scrollTo(0,0);
+ match=null;paused=false;clearInput();$('battle').hidden=true;$('lobby').hidden=false;renderSelection();window.scrollTo(0,0);
 }
 function launch(quick=false,continueBracket=false){
  if($('modal').open)$('modal').close();
@@ -90,7 +97,7 @@ function launch(quick=false,continueBracket=false){
  const opponent=mode==='quick'?(ids[0]+1+Math.floor(Math.random()*15))%16:mode==='tournament'?bracket[round]:ids[1];
  const stageId=mode==='tournament'?(stage+round)%stages.length:stage;
  match=new Match({ids:[ids[0],opponent],stage:stageId,mode,difficulty:mode==='quick'?1:Math.min(2,prefs.difficulty+(mode==='tournament'&&round>=2?1:0)),panic:mode!=='training'&&prefs.panic,signal:play});
- paused=false;shownWinner=false;keys.clear();pressed.clear();$('lobby').hidden=true;$('battle').hidden=false;
+ paused=false;shownWinner=false;clearInput();$('lobby').hidden=true;$('battle').hidden=false;
  $('matchMode').textContent=mode==='tournament'?'TOURNAMENT · ROUND '+(round+1)+' / '+bracket.length:modes.find(m=>m[0]===mode)[2].toUpperCase();
  $('arenaName').textContent=match.stage.name;makeTouch();renderHUD();window.scrollTo(0,0);
 }
@@ -101,13 +108,13 @@ function renderHUD(){
  $('announce').innerHTML=text?'<b>'+text+'</b>'+(detail?'<small>'+detail+'</small>':''):'';
 }
 function openModal(kind,title,body,actions){
- keys.clear();pressed.clear();modalKind=kind;
+ clearInput();modalKind=kind;
  if(match)paused=true;
  $('modalContent').innerHTML='<h2>'+title+'</h2>'+body+'<div class="actions"></div>';
  $('modalContent').querySelector('.actions').append(...actions.map(([label,fn,primary])=>button(label,primary?'primary':'settings',fn)));
  if(!$('modal').open)$('modal').showModal();
 }
-function closeModal(){$('modal').close();keys.clear();pressed.clear();paused=false;modalKind='';}
+function closeModal(){$('modal').close();clearInput();paused=false;modalKind='';}
 function pauseMenu(){if(!match||shownWinner)return;openModal('pause','Paused','<p>'+match.stage.name+'</p>',[['Fighter Select',showLobby],['Settings',openSettings],['Resume',closeModal,true]]);}
 function openSettings(){
  const options=[['music','Music'],['sfx','Sound effects'],['shake','Screen shake'],['panic','Portal Panic events'],['touch','Touch controls']];
@@ -156,9 +163,10 @@ window.addEventListener('keydown',e=>{
  e.preventDefault();audioStart();if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{keys.clear();pressed.clear();if(match&&!paused&&!shownWinner)pauseMenu();});
+window.addEventListener('blur',()=>{clearInput();if(match&&!paused&&!shownWinner)pauseMenu();});
+const held=key=>keys.has(key)||Array.from(touchKeys.values()).some(codes=>codes.includes(key));
 const input=map=>({
- ...Object.fromEntries(Object.entries(map).map(([action,key])=>[action,action==='jump'||action==='drop'?pressed.has(key):keys.has(key)||pressed.has(key)])),
+ ...Object.fromEntries(Object.entries(map).map(([action,key])=>[action,action==='jump'||action==='drop'?pressed.has(key):held(key)||pressed.has(key)])),
  dodge:pressed.has(map.left)||pressed.has(map.right)||pressed.has(map.shield)
 });
 let previous=performance.now(), accumulator=0,hudThrottle=0;

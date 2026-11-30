@@ -10,6 +10,7 @@ test('fighter and arena selection, user input, pause, and victory run through th
   constructor(){this.children=[];this.listeners={};this.classList={toggle(){},add(){},remove(){}};this.style={};this.dataset={};this.open=false;}
   getContext(){return ctx;}
   setAttribute(key,value){this[key]=value;}
+  setPointerCapture(){}
   addEventListener(key,fn){this.listeners[key]=fn;}
   prepend(child){this.children.unshift(child);}
   append(...children){this.children.push(...children);}
@@ -46,6 +47,14 @@ test('fighter and arena selection, user input, pause, and victory run through th
   const old=a.x;
   tap('KeyD',12);assert.ok(a.x>old);
   tap('KeyW');assert.ok(a.vy<0);
+  const pad=elements.get('touch').children[0];
+  const right=pad.children[1].children[1], jump=pad.children[1].children[2];
+  const begin=(target,pointerId)=>target.listeners.pointerdown({pointerId,preventDefault(){}});
+  begin(right,1);begin(jump,2);advance(1);
+  assert.equal(a.jumps,0);
+  jump.listeners.pointerup({pointerId:2});
+  const touchX=a.x;advance(8);assert.ok(a.x>touchX,'movement remains held after releasing jump');
+  right.listeners.pointerup({pointerId:1});
   win.listeners.keydown({code:'Escape',preventDefault(){}});
   assert.equal(elements.get('modal').open,true);assert.match(elements.get('modalContent').innerHTML,/Paused/);
   elements.get('modalContent').actions.children.at(-1).listeners.click();

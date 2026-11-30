@@ -29,7 +29,7 @@ Quick Battle jumps straight into a match. Use Versus CPU to select an opponent a
 | Dodge | H + direction | L + direction |
 | Ultimate at full meter | F + G | J + K |
 
-Press Esc to pause. Touch controls appear automatically on touch devices and can also be enabled in Settings. Portal Panic can be turned off for competitive matches.
+Press Esc to pause. On-screen controls are visible by default on iPad and desktop. The arena and control pads fit the visible screen during a match. You can hide the pads in Settings. Portal Panic can be turned off for competitive matches.
 
 ## Verify
 
