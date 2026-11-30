@@ -26,8 +26,8 @@ export const stages = [
 ];
 
 export const controls = [
- {left:'KeyA',right:'KeyD',jump:'KeyW',drop:'KeyS',attack:'KeyF',special:'KeyG',shield:'KeyH'},
- {left:'ArrowLeft',right:'ArrowRight',jump:'ArrowUp',drop:'ArrowDown',attack:'KeyJ',special:'KeyK',shield:'KeyL'}
+ {left:'KeyA',right:'KeyD',jump:'KeyW',drop:'KeyQ',attack:'KeyF',special:'KeyG',shield:'KeyS'},
+ {left:'ArrowLeft',right:'ArrowRight',jump:'ArrowUp',drop:'KeyN',attack:'KeyJ',special:'KeyK',shield:'KeyL'}
 ];
 export const events = ['Twin Portals','Low Gravity','Platform Shift','Meteor Shower','Closing Rift','Giant Power-Up'];
 const clamp = (x,a,b)=>Math.max(a,Math.min(x,b));
@@ -139,7 +139,8 @@ export class Match {
    if(!(p.anim>.12&&(p.data.id===2||p.data.id===12)&&p.move==='special'))p.vx=approach(p.vx,dir*speed,(dir?2550:moving?2300:900)*dt);
    if(input.jump&&p.jumps>0){p.vy=-(p.jumps===2?615:530)*(p.slow?.73:1);p.jumps--;p.ground=-1;this.effect(p.x,p.y,p.data.light,34,'ring');this.signal('jump');}
    if(input.drop&&p.ground>0){p.drop=.22;p.ground=-1;p.y+=10;}
-   if(!p.cd&&(input.attack||input.special))this.attack(p,q,!!input.special,input.attack&&input.special&&p.meter>=100);
+   const ultimate=p.meter>=100&&(input.ultimate||input.attack&&input.special);
+   if(!p.cd&&(ultimate||input.attack||input.special))this.attack(p,q,!!input.special,ultimate);
   }
   const previous=p.y;
   if(p.ground>=0)p.x+=this.platforms[p.ground].dx;

@@ -25,15 +25,15 @@ Quick Battle jumps straight into a match. Use Versus CPU to select an opponent a
 | Action | Player 1 | Player 2 |
 | --- | --- | --- |
 | Move | A / D | Left / Right |
-| Jump or double jump | W / Space | Up |
-| Drop through upper platforms | S | Down |
-| Normal or aerial attack | F | J |
-| Special | G | K |
-| Shield | H | L |
-| Dodge | H + direction | L + direction |
-| Ultimate at full meter | F + G | J + K |
+| Jump or double jump | W | Up |
+| Drop through upper platforms | Q | N |
+| Normal or aerial attack | Tap Space or F | J |
+| Super attack | Hold Space or G | K |
+| Shield | S | L |
+| Dodge | S + direction | L + direction |
+| Ultimate at full meter | Hold Down for two seconds | J + K |
 
-Press Esc to pause. In solo modes, the arrow keys also move, jump, and drop. On-screen controls are visible by default on iPad and desktop. The arena and control pads fit the visible screen during a match. You can hide the pads in Settings. Portal Panic can be turned off for competitive matches.
+Press Esc to pause. In solo modes, Left and Right also move, and Up also jumps. On-screen controls are visible by default on iPad and desktop. The arena and control pads fit the visible screen during a match. You can hide the pads in Settings. Portal Panic can be turned off for competitive matches.
 
 ## Verify
 

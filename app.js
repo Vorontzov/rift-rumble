@@ -7,10 +7,12 @@ const save=()=>{try{localStorage.setItem('rift-rumble.v1',JSON.stringify(prefs))
 const modes=[['quick','◈','Quick Battle'],['cpu','⚡','Versus CPU'],['local','♟','Local Multiplayer'],['training','◎','Training'],['tournament','♜','Tournament']];
 let mode='cpu',ids=[0,1],pick=0,stage=0,match=null,paused=false,shownWinner=false,round=0,bracket=[],modalKind='',audio=null,beat=0;
 const keys=new Set(),pressed=new Set(),touchKeys=new Map();
-function clearInput(){keys.clear();pressed.clear();touchKeys.clear();physicalKeys.clear();}
+let attackHold=null,ultimateHold=null;
+const superDelay=.38,ultimateDelay=2;
+function clearInput(){keys.clear();pressed.clear();touchKeys.clear();physicalKeys.clear();attackHold=ultimateHold=null;}
 const context=$('game').getContext('2d'), preview=$('preview').getContext('2d'), titleArt=$('titleArt').getContext('2d');
 const allKeys=new Set(controls.flatMap(Object.values));
-const soloKeys={ArrowLeft:'KeyA',ArrowRight:'KeyD',ArrowUp:'KeyW',ArrowDown:'KeyS'};
+const soloKeys={ArrowLeft:'KeyA',ArrowRight:'KeyD',ArrowUp:'KeyW'};
 const keyLabel=code=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'})[code]||code.replace('Key','');
 const physicalKeys=new Map();
 const p2Name=()=>mode==='local'?'P2':mode==='training'?'Dummy':'CPU';
@@ -75,7 +77,8 @@ function makeTouch(){
    const codes=key.split(' ');
    const b=button(label,'',event=>{if(event.detail===0)for(const code of codes)pressed.add(code);});
    if(extra)b.dataset.ult='';
-   const hint=document.createElement('kbd');hint.textContent=codes.map(keyLabel).join('+');
+   const hint=document.createElement('kbd');
+   hint.textContent=i===0?({Hit:'Space tap',Super:'Space hold',Ultimate:'↓ hold'}[label]||codes.map(keyLabel).join('+')):extra?'J+K':codes.map(keyLabel).join('+');
    hint.className='key-hint';hint.setAttribute('aria-hidden','true');b.append(hint);
    if(label==='◀'||label==='▶')b.setAttribute('aria-label',label==='◀'?'Move left':'Move right');
    let pointer=null;
@@ -85,7 +88,7 @@ function makeTouch(){
    div.append(b);
   }return div;};
   const name=document.createElement('span');name.className='pad-name';name.textContent='P'+(i+1);
-  pad.append(name,group([['◀',map.left],['▶',map.right],['Jump',map.jump],['Drop',map.drop]]),group([['Hit',map.attack],['Special',map.special],['Shield',map.shield],['Ult',map.attack+' '+map.special,true]]));return pad;
+  pad.append(name,group([['◀',map.left],['▶',map.right],['Jump',map.jump],['Drop',map.drop]]),group([['Hit',map.attack],['Super',map.special],['Shield',map.shield],['Ultimate','TouchUlt'+i,true]]));return pad;
  }));
  $('touch').classList.toggle('visible',prefs.touch);
  $('battle').classList.toggle('local-match',mode==='local');
@@ -108,6 +111,9 @@ function launch(quick=false,continueBracket=false){
 }
 function renderHUD(){
  $('hud').innerHTML=match.fighters.map(f=>'<div class="hud-card" style="'+styleTone(f.data)+'"><strong>'+f.data.name+'</strong><b>'+Math.floor(f.damage)+'%</b><span class="lives">'+(mode==='training'?'∞':'◆'.repeat(f.stocks)+'◇'.repeat(3-f.stocks))+'</span><span class="hud-label">'+(f.meter===100?'ULT READY':'ULT '+Math.floor(f.meter)+'%')+'</span><div class="meter '+(f.meter===100?'ready':'')+'"><i style="width:'+f.meter+'%"></i></div></div>').join('');
+ const charge=$('charge');
+ charge.hidden=!(ultimateHold!==null&&Number.isFinite(ultimateHold));
+ if(!charge.hidden)charge.textContent=match.fighters[0].meter<100?'Ultimate requires full meter':'Ultimate charge '+Math.min(100,Math.floor(ultimateHold/ultimateDelay*100))+'%';
  const text=match.countdown>0?['','GO!','1','2','3'][Math.ceil(match.countdown*1.25)]:match.time<.45?'GO!':match.warning>=0?'PORTAL PANIC':match.event>=0&&match.eventTime>6.6?'PORTAL PANIC':match.finish>0?'RIFT OUT!':'';
  const detail=match.warning>=0?'Incoming · '+events[match.warning]:match.event>=0&&match.eventTime>6.6?events[match.event]:'';
  $('announce').innerHTML=text?'<b>'+text+'</b>'+(detail?'<small>'+detail+'</small>':''):'';
@@ -135,8 +141,8 @@ function openSettings(){
  });
 }
 function openControls(){
- const rows=[['Move','A / D','← / →'],['Jump / double jump','W / Space','↑'],['Drop through ledge','S','↓'],['Normal / air attack','F','J'],['Special attack','G','K'],['Shield','H','L'],['Dodge','H + A / D','L + ← / →'],['Ultimate at 100%','F + G','J + K']];
- openModal('controls','Controls','<table><thead><tr><th>Action</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody>'+rows.map(([n,a,b])=>'<tr><td>'+n+'</td><td><kbd>'+a+'</kbd></td><td><kbd>'+b+'</kbd></td></tr>').join('')+'</tbody></table><p>Press Esc to pause. In solo modes you can also use the arrow keys to move, jump, and drop.</p>',[['Done',closeModal,true]]);
+ const rows=[['Move','A / D','← / →'],['Jump / double jump','W','↑'],['Drop through ledge','Q','N'],['Normal / air attack','Tap Space or F','J'],['Super attack','Hold Space or G','K'],['Shield','S','L'],['Dodge','S + A / D','L + ← / →'],['Ultimate at 100%','Hold ↓ for 2 seconds','J + K']];
+ openModal('controls','Controls','<table><thead><tr><th>Action</th><th>Player 1</th><th>Player 2</th></tr></thead><tbody>'+rows.map(([n,a,b])=>'<tr><td>'+n+'</td><td><kbd>'+a+'</kbd></td><td><kbd>'+b+'</kbd></td></tr>').join('')+'</tbody></table><p>Press Esc to pause. In solo modes you can also use Left and Right to move and Up to jump.</p>',[['Done',closeModal,true]]);
 }
 function openAchievements(){
  const list=[['First Rift','Win a CPU battle',prefs.wins],['Rift Regular','Win five CPU battles',prefs.wins>=5],['Showstopper','Use an ultimate',prefs.ultimates],['Couch Champion','Finish a local battle',prefs.localWins],['Rift Champion','Win a tournament',prefs.trophies]];
@@ -165,20 +171,31 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))play('click'
 window.addEventListener('keydown',e=>{
  if(e.code==='Escape'&&match&&!$('modal').open){e.preventDefault();pauseMenu();return;}
  if(!match||paused||e.altKey||e.ctrlKey||e.metaKey)return;
- const code=e.code==='Space'?'KeyW':mode==='local'?e.code:soloKeys[e.code]||e.code;
+ if(e.code==='Space'||e.code==='ArrowDown'){
+  e.preventDefault();audioStart();
+  if(e.code==='Space')attackHold??=0;else ultimateHold??=0;
+  return;
+ }
+ const code=e.code==='KeyH'?'KeyS':mode==='local'?e.code:soloKeys[e.code]||e.code;
  if(!allKeys.has(code))return;
  e.preventDefault();audioStart();
  if(!keys.has(code))pressed.add(code);
  physicalKeys.set(e.code,code);keys.add(code);
 });
 window.addEventListener('keyup',e=>{
+ if(e.code==='Space'&&attackHold!==null){
+  if(attackHold<superDelay)pressed.add(controls[0].attack);
+  attackHold=null;
+ }
+ if(e.code==='ArrowDown')ultimateHold=null;
  const code=physicalKeys.get(e.code);physicalKeys.delete(e.code);
  if(code&&![...physicalKeys.values()].includes(code))keys.delete(code);
 });
 window.addEventListener('blur',()=>{clearInput();if(match&&!paused&&!shownWinner)pauseMenu();});
 const held=key=>keys.has(key)||Array.from(touchKeys.values()).some(codes=>codes.includes(key));
-const input=map=>({
+const input=(map,i)=>({
  ...Object.fromEntries(Object.entries(map).map(([action,key])=>[action,action==='jump'||action==='drop'?pressed.has(key):held(key)||pressed.has(key)])),
+ ultimate:held('TouchUlt'+i)||pressed.has('TouchUlt'+i),
  dodge:pressed.has(map.left)||pressed.has(map.right)||pressed.has(map.shield)
 });
 let previous=performance.now(), accumulator=0,hudThrottle=0;
@@ -190,7 +207,18 @@ function loop(now){
    accumulator+=dt;
    while(accumulator>=1/120){
     const frozen=match.hitstop>0;
-    match.step(1/120,controls.map(input));
+    const inputs=controls.map(input), player=match.fighters[0];
+    if(!frozen&&!match.countdown){
+     if(attackHold!==null)attackHold+=1/120;
+     if(ultimateHold!==null)ultimateHold+=1/120;
+    }
+    if(attackHold>=superDelay&&Number.isFinite(attackHold))inputs[0].special=true;
+    if(ultimateHold>=ultimateDelay-1e-9)inputs[0].ultimate=true;
+    const charged=player.meter===100;
+    const superReady=!player.special;
+    match.step(1/120,inputs);
+    if(inputs[0].ultimate&&charged&&player.meter<100&&ultimateHold!==null)ultimateHold=-Infinity;
+    if(attackHold>=superDelay&&superReady&&player.special>0)attackHold=Infinity;
     if(!frozen)pressed.clear();
     accumulator-=1/120;
    }

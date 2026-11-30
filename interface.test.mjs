@@ -28,7 +28,7 @@ test('fighter and arena selection, user input, pause, and victory run through th
  const saved=new Map();
  let frame, live, clock=performance.now();
  const original=Match.prototype.step;
- Match.prototype.step=function(...args){live=this;return original.apply(this,args);};
+ Match.prototype.step=function(...args){live=this;this.random=()=>.95;return original.apply(this,args);};
  const globals={document:{getElementById:id=>elements.get(id)||null,createElement:()=>new Element(),querySelectorAll:()=>[],addEventListener(){}},window:win,matchMedia:()=>({matches:false}),localStorage:{getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)},requestAnimationFrame:fn=>{frame=fn;}};
  for(const [key,value] of Object.entries(globals))Object.defineProperty(globalThis,key,{value,configurable:true});
  const advance=frames=>{for(let i=0;i<frames;i++){clock+=1000/60;frame(clock);}};
@@ -47,7 +47,7 @@ test('fighter and arena selection, user input, pause, and victory run through th
   live.random=()=>.95; b.x=850;
   const old=a.x;
   tap('KeyD',12);assert.ok(a.x>old);
-  tap('Space');assert.ok(a.vy<0);
+  tap('KeyW');assert.ok(a.vy<0);
   const afterSpace=a.x;tap('ArrowRight',8);assert.ok(a.x>afterSpace);
   Object.assign(a,{jumps:1,stun:0,freeze:0,ground:-1,immune:1});
   const pad=elements.get('touch').children[0];
@@ -58,6 +58,18 @@ test('fighter and arena selection, user input, pause, and victory run through th
   jump.listeners.pointerup({pointerId:2});
   const touchX=a.x;advance(8);assert.ok(a.x>touchX,'movement remains held after releasing jump');
   right.listeners.pointerup({pointerId:1});
+  const press=code=>win.listeners.keydown({code,preventDefault(){}});
+  const release=code=>win.listeners.keyup({code});
+  Object.assign(a,{x:605,y:421,vx:0,vy:0,ground:0,cd:0,stun:0,freeze:0,anim:0});
+  b.x=800;
+  press('Space');release('Space');advance(2);assert.equal(a.move,'attack');
+  a.cd=0;a.anim=0;
+  press('Space');advance(26);assert.equal(a.move,'special');release('Space');
+  a.cd=0;a.anim=0;
+  press('KeyS');advance(2);assert.equal(a.shield,true);release('KeyS');
+  a.meter=100;a.cd=0;
+  press('ArrowDown');advance(113);assert.equal(a.meter,100);
+  advance(13);assert.equal(a.meter,0);assert.equal(a.move,'ultimate');release('ArrowDown');
   win.listeners.keydown({code:'Escape',preventDefault(){}});
   assert.equal(elements.get('modal').open,true);assert.match(elements.get('modalContent').innerHTML,/Paused/);
   elements.get('modalContent').actions.children.at(-1).listeners.click();

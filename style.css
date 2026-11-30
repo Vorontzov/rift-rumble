@@ -56,3 +56,5 @@ body:has(#battle:not([hidden])){overflow:hidden;overscroll-behavior:none}
 #battle .key-hint{display:block;margin-top:2px;color:#dcc7ef;font:700 10px/1 var(--body)}
 #battle .pad button[data-ult] .key-hint{color:#f1ff91}
 @media(pointer:coarse){#battle .key-hint{display:none}}
+
+.charge{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:5px 10px;border-radius:6px;background:#191129e8;color:#f1ff91;font-weight:800;font-size:clamp(11px,2vw,15px);white-space:nowrap;pointer-events:none}
