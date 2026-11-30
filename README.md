@@ -2,9 +2,9 @@
 
 An original two-player platform fighter for the browser, rendered with HTML5 Canvas. All fighters, arenas, effects, music, and sound effects are drawn or synthesized in code.
 
-## Play on your computer
+## Play in your browser
 
-[Download the game ZIP](https://github.com/Vorontzov/rift-rumble/raw/refs/heads/main/Rift-Rumble.zip), extract it, and open **Rift-Rumble.html** in your browser. The game runs offline and needs no installation. The control buttons show their matching keys during play.
+[Play Rift Rumble](https://rift-rumble-portal-panic.vorontzov.chatgpt.site) on desktop or iPad. No download needed. The control buttons show their matching keys during play.
 
 ## Run from source
 

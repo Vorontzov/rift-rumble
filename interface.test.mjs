@@ -44,6 +44,7 @@ test('fighter and arena selection, user input, pause, and victory run through th
   assert.equal(live.fighters[0].data.name,'Volt Fox');
   assert.equal(live.stage.name,'Neon City');
   const a=live.fighters[0], b=live.fighters[1];
+  live.random=()=>.95; b.x=850;
   const old=a.x;
   tap('KeyD',12);assert.ok(a.x>old);
   tap('Space');assert.ok(a.vy<0);
