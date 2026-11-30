@@ -1,0 +1,1 @@
+{"name":"rift-rumble","private":true,"type":"module","scripts":{"dev":"node server.mjs","test":"node --test game.test.mjs interface.test.mjs","build":"node build.mjs"}}

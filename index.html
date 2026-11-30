@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141020"><meta name="description" content="Rift Rumble: Portal Panic, an original local platform fighter.">
+<title>Rift Rumble: Portal Panic</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="shell bar">
+<button class="brand" id="home" aria-label="Rift Rumble home"><span class="brand-icon">✦</span><span><strong>RIFT RUMBLE</strong><small>PORTAL PANIC</small></span></button>
+<nav aria-label="Main"><button data-view="lobby" class="active">Play</button><button data-view="controls">Controls</button><button data-view="achievements">Achievements</button></nav>
+<button id="settings" class="settings"><span aria-hidden="true">⚙</span> Settings</button>
+</div></header>
+<main class="shell">
+<section id="lobby">
+<div class="intro"><canvas id="titleArt" width="460" height="170" aria-hidden="true"></canvas><div><div class="eyebrow"><i></i> THE RIFT IS OPEN</div><h1>RIFT <em>RUMBLE</em></h1><div class="subtitle"><b></b> PORTAL PANIC <b></b></div></div><button class="primary quick" id="quick"><span>▶</span> Quick Battle</button></div>
+<div class="modebar" id="modes" aria-label="Game mode"></div>
+<div class="selection">
+<section class="panel roster-panel">
+<div class="panel-head"><div><div class="eyebrow">FIGHTER SELECT</div><h2>Choose your fighter</h2></div><span id="rosterCount" class="count">16 FIGHTERS</span></div>
+<div id="pickers" class="pickers"></div><div id="roster" class="roster"></div>
+</section>
+<section class="panel profile" aria-label="Selected fighter">
+<div class="showcase"><canvas id="preview" width="720" height="390" aria-hidden="true"></canvas><div class="showcase-head"><span id="playerBadge">P1 SELECTED</span><span id="fighterNum">01 / 16</span></div><div class="name"><span id="fighterRole"></span><h2 id="fighterName"></h2><p id="fighterTitle"></p></div></div>
+<div class="profile-info"><div id="stats" class="stats"></div><div class="ability"><span class="ability-icon">✧</span><div><small>SPECIAL ABILITY</small><strong id="specialName"></strong><p id="specialDesc"></p></div></div><p class="ultimate-line"><span>✦</span> <b>Ultimate</b> <span id="ultimateName"></span></p></div>
+</section>
+</div>
+<section class="panel stage-panel">
+<div class="panel-head"><div><div class="eyebrow">ARENA SELECT</div><h2>Pick a battlefield</h2></div><label id="difficultyWrap">CPU difficulty <select id="difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option></select></label></div>
+<div class="stage-grid" id="stages"></div>
+<div class="launch"><label><input type="checkbox" id="panic" checked> Portal Panic events</label><button id="start" class="primary"><span>⚔</span> Start Battle</button></div>
+</section>
+</section>
+<section id="battle" hidden>
+<div class="battle-heading"><div><div id="matchMode" class="eyebrow"></div><h2 id="arenaName"></h2></div><button id="pause" class="settings">Ⅱ &nbsp; Pause</button></div>
+<div class="gameframe"><canvas id="game" width="1000" height="540" aria-label="Battle arena"></canvas><div id="hud" class="hud"></div><div id="announce" class="announce"></div></div>
+<div id="touch" class="touch"></div><div class="battle-footer"><span>Shield + direction to dodge</span><span>Normal + special to use a full ultimate meter</span><button id="touchToggle" class="ghost">Touch controls</button></div>
+</section>
+</main>
+<footer class="shell footer"><span>✦ &nbsp; RIFT RUMBLE: PORTAL PANIC</span><span>LOCAL PLATFORM FIGHTER</span></footer>
+<dialog id="modal"><div id="modalContent"></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
